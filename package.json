@@ -1,5 +1,5 @@
 {
-  "name": "@oliverlorenz/<REPO_NAME>",
+  "name": "@oliverlorenz/lib-deutschebahn",
   "version": "1.0.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -9,7 +9,11 @@
       "default": "./dist/index.js"
     }
   },
-  "files": ["dist/", "README.md", "CHANGELOG.md"],
+  "files": [
+    "dist/",
+    "README.md",
+    "CHANGELOG.md"
+  ],
   "scripts": {
     "build": "npm run clean && tsc",
     "check:all": "npm run git-hook:pre-push && npm run git-hook:pre-commit",
@@ -34,15 +38,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/oliverlorenz/<REPO_NAME>.git"
+    "url": "git+https://github.com/oliverlorenz/lib-deutschebahn.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/oliverlorenz/<REPO_NAME>/issues"
+    "url": "https://github.com/oliverlorenz/lib-deutschebahn/issues"
   },
-  "homepage": "https://github.com/oliverlorenz/<REPO_NAME>#readme",
+  "homepage": "https://github.com/oliverlorenz/lib-deutschebahn#readme",
   "description": "",
   "engines": {
     "node": ">=22.0.0"
@@ -81,5 +85,8 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
-  "dependencies": {}
+  "dependencies": {
+    "axios": "^1.18.1",
+    "fast-xml-parser": "^5.9.3"
+  }
 }
