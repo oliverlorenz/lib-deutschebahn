@@ -29,4 +29,3 @@ export const rawDeparturesResultFixture: RawDeparturesResult = {
 export const emptyDeparturesResultFixture: RawDeparturesResult = {
   departures: [],
 };
-
