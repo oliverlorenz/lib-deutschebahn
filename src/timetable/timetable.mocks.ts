@@ -1,8 +1,4 @@
-import { mock } from 'jest-mock-extended';
-import type { TimetableService } from './timetable.service';
-import type { Departure, TimetableChange, TimetableStop } from './timetable.types';
-
-export const mockTimetableService = mock<TimetableService>();
+import type { TimetableChange, TimetableStop } from './timetable.types';
 
 export const mockTimetableStop: TimetableStop = {
   id: '-1234567890-2312011200-1',
@@ -30,17 +26,6 @@ export const mockTimetableChange: TimetableChange = {
     changedPlatform: '4',
     status: 'd',
   },
-};
-
-export const mockDeparture: Departure = {
-  id: '-1234567890-2312011200-1',
-  trainInfo: { category: 'ICE', number: '123', owner: '80', type: 'p' },
-  plannedDeparture: new Date(2023, 11, 1, 12, 0, 0, 0),
-  actualDeparture: new Date(2023, 11, 1, 12, 15, 0, 0),
-  plannedPlatform: '3',
-  actualPlatform: '4',
-  plannedDestination: undefined,
-  isCancelled: false,
 };
 
 export const planXmlFixture = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>

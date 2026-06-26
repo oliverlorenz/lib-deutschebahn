@@ -1,8 +1,4 @@
-import { mock } from 'jest-mock-extended';
-import type { StationService } from './station.service';
 import type { Station } from './station.types';
-
-export const mockStationService = mock<StationService>();
 
 export const mockStation: Station = {
   evaNo: '8002549',
