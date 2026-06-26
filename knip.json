@@ -2,7 +2,8 @@
   "$schema": "https://unpkg.com/knip/schema.json",
   "ignoreDependencies": [
     "conventional-changelog-conventionalcommits",
-    "eslint-config-prettier"
+    "eslint-config-prettier",
+    "db-vendo-client"
   ],
   "rules": {
     "enumMembers": "off"

@@ -1,12 +1,6 @@
 import type { RawLocation } from '../journey';
-import type { Station } from './station.types';
 
-export const mockStation: Station = {
-  id: '8002549',
-  name: 'Hamburg Hbf',
-};
-
-export const rawLocationFixture: RawLocation = {
+const rawLocationFixture: RawLocation = {
   type: 'stop',
   id: '8002549',
   name: 'Hamburg Hbf',
