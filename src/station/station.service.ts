@@ -1,27 +1,28 @@
-import type { AxiosInstance } from 'axios';
-import { StationMapper } from './station.mapper';
+import type { LocationsOptions, VendoClient } from '../journey';
 import type { Station } from './station.types';
 
 export class StationService {
-  public static createInstance(axios: AxiosInstance): StationService {
-    return new StationService(axios);
+  public static createInstance(client: VendoClient): StationService {
+    return new StationService(client);
   }
 
-  constructor(private readonly axios: AxiosInstance) {}
+  constructor(private readonly client: VendoClient) {}
 
-  public async findStations(pattern: string): Promise<Station[] | undefined> {
-    const response = await this.axios.get<string>(`/station/${encodeURIComponent(pattern)}`);
-    const stations = StationMapper.fromXml(response.data);
+  public async findStations(query: string, opt?: LocationsOptions): Promise<Station[] | undefined> {
+    const results = await this.client.locations(query, { ...opt, stops: true });
+    const stations = results
+      .filter((l) => l.type === 'stop')
+      .map((l) => ({ id: l.id, name: l.name }));
     if (stations.length === 0) {
       return undefined;
     }
     return stations;
   }
 
-  public async findStationsOrFail(pattern: string): Promise<Station[]> {
-    const result = await this.findStations(pattern);
+  public async findStationsOrFail(query: string, opt?: LocationsOptions): Promise<Station[]> {
+    const result = await this.findStations(query, opt);
     if (result === undefined) {
-      throw new Error(`No stations found matching: "${pattern}"`);
+      throw new Error(`No stations found matching: "${query}"`);
     }
     return result;
   }

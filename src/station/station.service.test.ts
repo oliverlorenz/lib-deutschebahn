@@ -1,48 +1,59 @@
 import { mock } from 'jest-mock-extended';
-import type { AxiosInstance, AxiosResponse } from 'axios';
+import type { VendoClient } from '../journey';
 import { StationService } from './station.service';
-import { emptyStationXmlFixture, stationXmlFixture } from './station.mocks';
+import { poiLocationFixture, rawLocationsFixture } from './station.mocks';
 
-const mockAxios = mock<AxiosInstance>();
-
-const service = new StationService(mockAxios);
-
-function makeResponse(data: string): AxiosResponse<string> {
-  return { data, status: 200, statusText: 'OK', headers: {}, config: {} as never };
-}
+const mockClient = mock<VendoClient>();
+const service = new StationService(mockClient);
 
 beforeEach(() => {
-  mockAxios.get.mockReset();
+  mockClient.locations.mockReset();
 });
 
 describe('StationService', () => {
   describe('createInstance', () => {
     it('returns a StationService instance', () => {
-      const instance = StationService.createInstance(mockAxios);
+      const instance = StationService.createInstance(mockClient);
 
       expect(instance).toBeInstanceOf(StationService);
     });
   });
 
   describe('findStations', () => {
-    it('returns Station array when API responds with station data', async () => {
-      mockAxios.get.mockResolvedValue(makeResponse(stationXmlFixture));
+    it('returns Station array when stops are found', async () => {
+      mockClient.locations.mockResolvedValue(rawLocationsFixture);
 
       const result = await service.findStations('Hamburg');
 
       expect(result).toHaveLength(2);
     });
 
-    it('calls the correct endpoint with encoded pattern', async () => {
-      mockAxios.get.mockResolvedValue(makeResponse(stationXmlFixture));
+    it('passes query and stops:true to the client', async () => {
+      mockClient.locations.mockResolvedValue(rawLocationsFixture);
 
-      await service.findStations('Hamburg Hbf');
+      await service.findStations('Hamburg');
 
-      expect(mockAxios.get).toHaveBeenCalledWith('/station/Hamburg%20Hbf');
+      expect(mockClient.locations).toHaveBeenCalledWith('Hamburg', { stops: true });
     });
 
-    it('returns undefined when API returns no stations', async () => {
-      mockAxios.get.mockResolvedValue(makeResponse(emptyStationXmlFixture));
+    it('merges additional options with stops:true', async () => {
+      mockClient.locations.mockResolvedValue(rawLocationsFixture);
+
+      await service.findStations('Hamburg', { results: 3 });
+
+      expect(mockClient.locations).toHaveBeenCalledWith('Hamburg', { results: 3, stops: true });
+    });
+
+    it('filters out non-stop locations', async () => {
+      mockClient.locations.mockResolvedValue([poiLocationFixture]);
+
+      const result = await service.findStations('Berlin');
+
+      expect(result).toBeUndefined();
+    });
+
+    it('returns undefined when no stops match', async () => {
+      mockClient.locations.mockResolvedValue([]);
 
       const result = await service.findStations('Unknown');
 
@@ -51,8 +62,8 @@ describe('StationService', () => {
   });
 
   describe('findStationsOrFail', () => {
-    it('returns Station array when stations are found', async () => {
-      mockAxios.get.mockResolvedValue(makeResponse(stationXmlFixture));
+    it('returns Station array when stops are found', async () => {
+      mockClient.locations.mockResolvedValue(rawLocationsFixture);
 
       const result = await service.findStationsOrFail('Hamburg');
 
@@ -60,7 +71,7 @@ describe('StationService', () => {
     });
 
     it('throws when no stations are found', async () => {
-      mockAxios.get.mockResolvedValue(makeResponse(emptyStationXmlFixture));
+      mockClient.locations.mockResolvedValue([]);
 
       await expect(service.findStationsOrFail('Unknown')).rejects.toThrow(
         'No stations found matching: "Unknown"',

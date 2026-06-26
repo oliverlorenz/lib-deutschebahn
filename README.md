@@ -1,6 +1,6 @@
 # lib-deutschebahn
 
-TypeScript client library for the [Deutsche Bahn Timetables API](https://developers.deutschebahn.com/db-api-marketplace/apis/product/timetables).
+TypeScript client library for Deutsche Bahn data, powered by [db-vendo-client](https://github.com/public-transport/db-vendo-client). No API key required.
 
 ## Installation
 
@@ -14,18 +14,19 @@ npm install @oliverlorenz/lib-deutschebahn
 
 ```typescript
 import {
-  createTimetablesClient,
+  createVendoClient,
   StationService,
-  TimetableService,
+  DepartureService,
+  JourneyService,
 } from '@oliverlorenz/lib-deutschebahn';
 
-const client = createTimetablesClient({
-  clientId: 'your-db-client-id',
-  apiKey: 'your-db-api-key',
+const client = await createVendoClient({
+  userAgent: 'your-project/1.0 contact@example.com',
 });
 
 const stationService = StationService.createInstance(client);
-const timetableService = TimetableService.createInstance(client);
+const departureService = DepartureService.createInstance(client);
+const journeyService = JourneyService.createInstance(client);
 ```
 
 ### Find stations
@@ -36,104 +37,108 @@ const stations = await stationService.findStations('Hamburg');
 
 // Throws if no stations found
 const stations = await stationService.findStationsOrFail('Hamburg Hbf');
-// → [{ evaNo: '8002549', name: 'Hamburg Hbf', ds100: 'AH', db: true }]
+// → [{ id: '8002549', name: 'Hamburg Hbf' }, …]
 ```
 
-### Get departure board (planned + real-time)
+### Get departure board
 
 ```typescript
-// date format: YYMMDD, hour format: HH (zero-padded)
-const departures = await timetableService.getDeparturesOrFail('8002549', '231201', '12');
+// Returns Departure[] | undefined
+const departures = await departureService.getDepartures('8002549', { duration: 30 });
+
+// Throws if no departures found
+const departures = await departureService.getDeparturesOrFail('8002549', { results: 10 });
 
 departures.forEach((dep) => {
-  console.log(dep.trainInfo.category, dep.trainInfo.number);
-  console.log('Planned:', dep.plannedDeparture, 'Track:', dep.plannedPlatform);
-  console.log('Actual: ', dep.actualDeparture ?? '—', 'Track:', dep.actualPlatform ?? dep.plannedPlatform);
+  console.log(dep.line?.name, dep.direction);
+  console.log('Planned:', dep.plannedWhen, 'Track:', dep.plannedPlatform);
+  console.log('Actual: ', dep.actualWhen ?? '—', 'Track:', dep.actualPlatform ?? dep.plannedPlatform);
   console.log('Cancelled:', dep.isCancelled);
 });
 ```
 
-### Low-level access
+### Search journeys
 
 ```typescript
-// Planned timetable only
-const plan = await timetableService.getPlanOrFail('8002549', '231201', '12');
+// Returns JourneyConnection[] | undefined
+const journeys = await journeyService.searchJourneys('8002549', '8000261', {
+  departure: new Date(),
+  results: 5,
+});
 
-// All current real-time deviations
-const changes = await timetableService.getFullChanges('8002549');
-
-// Changes from the last few minutes only
-const recent = await timetableService.getRecentChanges('8002549');
+// Throws if no journeys found
+const journeys = await journeyService.searchJourneysOrFail('8002549', '8000261');
 ```
 
 ## API reference
 
-### `createTimetablesClient(config)`
+### `createVendoClient(config)`
 
-Creates an Axios instance pre-configured for the DB Timetables API.
+Creates a db-vendo-client instance. The returned client can be passed to all service constructors.
 
 | Parameter | Type | Description |
 |---|---|---|
-| `config.clientId` | `string` | `DB-Client-Id` header value |
-| `config.apiKey` | `string` | `DB-Api-Key` header value |
+| `config.userAgent` | `string` | Identify your project — use a URL or contact email |
 
 ### `StationService`
 
 | Method | Returns | Description |
 |---|---|---|
-| `findStations(pattern)` | `Promise<Station[] \| undefined>` | Search by name; `undefined` if no match |
-| `findStationsOrFail(pattern)` | `Promise<Station[]>` | Throws if no match |
+| `findStations(query, opt?)` | `Promise<Station[] \| undefined>` | Search by name; `undefined` if no match |
+| `findStationsOrFail(query, opt?)` | `Promise<Station[]>` | Throws if no match |
 
-### `TimetableService`
+### `DepartureService`
 
 | Method | Returns | Description |
 |---|---|---|
-| `getPlan(evaNo, date, hour)` | `Promise<TimetableStop[] \| undefined>` | Planned timetable for one hour |
-| `getPlanOrFail(evaNo, date, hour)` | `Promise<TimetableStop[]>` | Throws if empty |
-| `getFullChanges(evaNo)` | `Promise<TimetableChange[] \| undefined>` | All current real-time deviations |
-| `getFullChangesOrFail(evaNo)` | `Promise<TimetableChange[]>` | Throws if empty |
-| `getRecentChanges(evaNo)` | `Promise<TimetableChange[] \| undefined>` | Changes from the last few minutes |
-| `getRecentChangesOrFail(evaNo)` | `Promise<TimetableChange[]>` | Throws if empty |
-| `getDepartures(evaNo, date, hour)` | `Promise<Departure[] \| undefined>` | Plan merged with full changes |
-| `getDeparturesOrFail(evaNo, date, hour)` | `Promise<Departure[]>` | Throws if empty |
+| `getDepartures(stationId, opt?)` | `Promise<Departure[] \| undefined>` | Departure board; `undefined` if empty |
+| `getDeparturesOrFail(stationId, opt?)` | `Promise<Departure[]>` | Throws if empty |
+
+### `JourneyService`
+
+| Method | Returns | Description |
+|---|---|---|
+| `searchJourneys(from, to, opt?)` | `Promise<JourneyConnection[] \| undefined>` | Connection search; `undefined` if none found |
+| `searchJourneysOrFail(from, to, opt?)` | `Promise<JourneyConnection[]>` | Throws if none found |
 
 ### Types
 
 ```typescript
-type Station = { evaNo: string; name: string; ds100: string; db: boolean };
+type Station = { id: string; name: string };
 
-type TrainInfo = { category: string; number: string; owner: string; type: string };
-
-type StopEvent = {
-  plannedTime: Date;
-  plannedPlatform: string;
-  line?: string;
-  plannedPath: string[];
-  plannedDestination?: string;
-};
-
-type TimetableStop = { id: string; trainInfo: TrainInfo; arrival?: StopEvent; departure?: StopEvent };
-
-type TimetableChange = {
-  id: string;
-  arrival?: { changedTime?: Date; changedPlatform?: string; status?: 'a' | 'c' | 'd' };
-  departure?: { changedTime?: Date; changedPlatform?: string; status?: 'a' | 'c' | 'd' };
-};
+type DepartureLine = { id?: string; name?: string; product?: string };
 
 type Departure = {
   id: string;
-  trainInfo: TrainInfo;
-  plannedDeparture: Date;
-  actualDeparture?: Date;
-  plannedPlatform: string;
+  direction?: string;
+  line?: DepartureLine;
+  plannedWhen: Date;
+  actualWhen?: Date;
+  plannedPlatform?: string;
   actualPlatform?: string;
-  plannedDestination?: string;
   isCancelled: boolean;
 };
+
+type ConnectionLine = { id?: string; name?: string; product?: string };
+
+type ConnectionStop = { id: string; name: string };
+
+type ConnectionLeg = {
+  origin: ConnectionStop;
+  destination: ConnectionStop;
+  plannedDeparture: Date;
+  actualDeparture?: Date;
+  plannedDeparturePlatform?: string;
+  actualDeparturePlatform?: string;
+  plannedArrival: Date;
+  actualArrival?: Date;
+  plannedArrivalPlatform?: string;
+  actualArrivalPlatform?: string;
+  line?: ConnectionLine;
+  direction?: string;
+  isCancelled: boolean;
+  isWalking: boolean;
+};
+
+type JourneyConnection = { legs: ConnectionLeg[]; refreshToken?: string };
 ```
-
-> **Note on times:** All `Date` objects reflect CET/CEST (German local time) as returned by the DB API. The library does not perform timezone conversion.
-
-## Credentials
-
-Register at the [DB API Marketplace](https://developers.deutschebahn.com/db-api-marketplace) and subscribe to the **Timetables** free plan to obtain `clientId` and `apiKey`.
