@@ -1,17 +1,18 @@
-import type { Station } from './station.types';
+import type { RawLocation } from '../journey';
 
-export const mockStation: Station = {
-  evaNo: '8002549',
+const rawLocationFixture: RawLocation = {
+  type: 'stop',
+  id: '8002549',
   name: 'Hamburg Hbf',
-  ds100: 'AH',
-  db: true,
 };
 
-export const stationXmlFixture = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<stations>
-  <station name="Hamburg Hbf" eva="8002549" ds100="AH" db="true" creationts="681382"/>
-  <station name="Hamburg Altona" eva="8000157" ds100="AKH" db="true" creationts="681382"/>
-</stations>`;
+export const rawLocationsFixture: RawLocation[] = [
+  rawLocationFixture,
+  { type: 'stop', id: '8000157', name: 'Hamburg Altona' },
+];
 
-export const emptyStationXmlFixture = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<stations/>`;
+export const poiLocationFixture: RawLocation = {
+  type: 'location',
+  id: '900980709',
+  name: 'Berlin, Alexanderplatz',
+};

@@ -1,6 +1,4 @@
 export type Station = {
-  evaNo: string;
+  id: string;
   name: string;
-  ds100: string;
-  db: boolean;
 };

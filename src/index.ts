@@ -1,6 +1,3 @@
-export { createTimetablesClient } from './client';
-export type { TimetablesClientConfig } from './client';
-
 export { createVendoClient } from './vendo-client';
 export type { VendoClientConfig } from './vendo-client';
 
@@ -9,20 +6,15 @@ export type {
   ConnectionLeg,
   ConnectionLine,
   ConnectionStop,
+  DeparturesOptions,
   JourneyConnection,
   JourneysOptions,
+  LocationsOptions,
   VendoClient,
 } from './journey';
 
-export { StationMapper, StationService } from './station';
-export type { Station } from './station';
+export { DepartureMapper, DepartureService } from './departure';
+export type { Departure, DepartureLine } from './departure';
 
-export { TimetableMapper, TimetableService } from './timetable';
-export type {
-  ChangedStopEvent,
-  Departure,
-  StopEvent,
-  TimetableChange,
-  TimetableStop,
-  TrainInfo,
-} from './timetable';
+export { StationService } from './station';
+export type { Station } from './station';

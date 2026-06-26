@@ -1,5 +1,47 @@
 export type VendoClient = {
   journeys: (from: string, to: string, opt?: JourneysOptions) => Promise<RawJourneysResult>;
+  departures: (station: string, opt?: DeparturesOptions) => Promise<RawDeparturesResult>;
+  locations: (query: string, opt?: LocationsOptions) => Promise<RawLocation[]>;
+};
+
+export type DeparturesOptions = {
+  when?: Date;
+  duration?: number;
+  results?: number;
+  language?: string;
+};
+
+export type LocationsOptions = {
+  results?: number;
+  stops?: boolean;
+  language?: string;
+};
+
+export type RawDeparturesResult = {
+  departures: RawDeparture[];
+};
+
+export type RawDeparture = {
+  tripId: string;
+  direction?: string;
+  line?: RawDepartureLine;
+  when: string | null;
+  plannedWhen: string;
+  platform: string | null;
+  plannedPlatform: string | null;
+  cancelled?: boolean;
+};
+
+export type RawDepartureLine = {
+  id?: string;
+  name?: string;
+  product?: string;
+};
+
+export type RawLocation = {
+  type: string;
+  id: string;
+  name: string;
 };
 
 export type JourneysOptions = {

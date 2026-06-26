@@ -4,7 +4,13 @@ export type {
   ConnectionLeg,
   ConnectionLine,
   ConnectionStop,
+  DeparturesOptions,
   JourneyConnection,
   JourneysOptions,
+  LocationsOptions,
+  RawDeparture,
+  RawDepartureLine,
+  RawDeparturesResult,
+  RawLocation,
   VendoClient,
 } from './journey.types';
